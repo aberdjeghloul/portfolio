@@ -1,7 +1,7 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
-import { AWS_BADGE_IMAGE, CREDLY_BADGE_URL } from '../consts';
+import { AWS_CERTIFICATIONS } from '../consts';
 import type { Lang } from '../i18n/translations';
 
 interface Props {
@@ -10,11 +10,14 @@ interface Props {
 const { lang } = Astro.props;
 
 // Affiche l'image du badge uniquement si le fichier existe dans public/
-const hasBadgeImage = fs.existsSync(path.join(process.cwd(), 'public', AWS_BADGE_IMAGE));
+const certs = AWS_CERTIFICATIONS.map((c) => ({
+  ...c,
+  hasImage: fs.existsSync(path.join(process.cwd(), 'public', c.image)),
+}));
 
 const L = {
-  fr: { date: 'Novembre 2026', verify: 'Vérifier sur Credly ↗', issuer: 'Amazon Web Services' },
-  en: { date: 'November 2026', verify: 'Verify on Credly ↗', issuer: 'Amazon Web Services' },
+  fr: { verify: 'Vérifier sur Credly ↗', issuer: 'Amazon Web Services' },
+  en: { verify: 'Verify on Credly ↗', issuer: 'Amazon Web Services' },
 }[lang];
 
 const others = [
@@ -26,18 +29,20 @@ const others = [
 ];
 ---
 
-<div class="cert-aws">
-  {hasBadgeImage ? (
-    <img src={AWS_BADGE_IMAGE} alt="AWS Certified Solutions Architect – Associate badge" width="72" height="72" />
-  ) : (
-    <span class="aws-mark" aria-hidden="true">AWS</span>
-  )}
-  <div>
-    <strong>AWS Certified Solutions Architect – Associate</strong>
-    <div class="meta">SAA-C03 · {L.issuer} · {L.date}</div>
-    {CREDLY_BADGE_URL && <a href={CREDLY_BADGE_URL} target="_blank" rel="noopener">{L.verify}</a>}
+{certs.map((c) => (
+  <div class="cert-aws">
+    {c.hasImage ? (
+      <img src={c.image} alt={`${c.name} badge`} width="72" height="72" />
+    ) : (
+      <span class="aws-mark" aria-hidden="true">AWS</span>
+    )}
+    <div>
+      <strong>{c.name}</strong>
+      <div class="meta">{c.code} · {L.issuer} · {c.date[lang]}</div>
+      {c.credly && <a href={c.credly} target="_blank" rel="noopener">{L.verify}</a>}
+    </div>
   </div>
-</div>
+))}
 <ul class="cert-list">
   {others.map((c) => <li>{c}</li>)}
 </ul>
